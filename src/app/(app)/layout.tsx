@@ -87,6 +87,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             {account}
             {isManager && (
               <div className="flex flex-col gap-0.5 border-t border-line pt-2 [&>*]:h-7 [&>*]:justify-start [&>*]:px-2">
+                <Link href="/dashboard" className={buttonStyles.ghost}>
+                  {t.nav.dashboard}
+                </Link>
                 <Link href="/activity" className={buttonStyles.ghost}>
                   {t.nav.activity}
                 </Link>

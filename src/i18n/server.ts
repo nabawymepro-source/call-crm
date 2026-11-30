@@ -35,6 +35,8 @@ export async function getFormatters(timeZone: string) {
   });
   const longDate = new Intl.DateTimeFormat(locale, { timeZone, weekday: "long", day: "numeric", month: "long" });
   const number = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const signedPercent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" });
   const list = new Intl.ListFormat(locale, { style: "short", type: "conjunction" });
   return {
     date: (d: Date) => date.format(d),
@@ -43,6 +45,8 @@ export async function getFormatters(timeZone: string) {
     dateTime: (d: Date) => dateTime.format(d),
     longDate: (d: Date) => longDate.format(d),
     number: (n: number) => number.format(n),
+    percent: (n: number) => percent.format(n),
+    signedPercent: (n: number) => signedPercent.format(n),
     list: (items: string[]) => list.format(items),
     duration: (ms: number, template: string) => {
       const { hours, minutes } = splitDuration(ms);
