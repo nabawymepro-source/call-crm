@@ -9,7 +9,7 @@ Allow about 30 minutes. Keep a password manager open: you will create four secre
 1. Sign up at https://neon.tech with the GitHub account that owns the repository.
 2. Create a project:
    - Name: `call-crm`
-   - Postgres version: 17
+   - Postgres version: 18 (the backup job uses Postgres 18 tools; keep them the same)
    - Region: **AWS Europe Central 1 (Frankfurt)**
 3. On the project dashboard, click **Connect** and copy two connection strings:
    - **Pooled** (the host contains `-pooler`): this is `DATABASE_URL`.

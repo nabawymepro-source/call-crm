@@ -24,7 +24,7 @@ jobs:
 
       - name: Dump the database
         run: |
-          docker run --rm -e DIRECT_DATABASE_URL postgres:17 \
+          docker run --rm -e DIRECT_DATABASE_URL postgres:18 \
             sh -c 'pg_dump "$DIRECT_DATABASE_URL" --format=custom --no-owner --no-privileges' > backup.dump
           test -s backup.dump
 
