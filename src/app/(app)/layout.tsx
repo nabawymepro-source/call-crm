@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, Menu, Plus } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { Role } from "@/generated/prisma/enums";
 import { requireUser } from "@/server/session";
 import { logout } from "@/server/actions/auth";
@@ -8,9 +8,19 @@ import { getFormatters, getLocale, getT } from "@/i18n/server";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { BottomNav, SidebarNav } from "@/components/shell/NavLinks";
+import { AppHeader } from "@/components/shell/AppHeader";
+import { CommandMenu, CommandMenuSidebarItem } from "@/components/shell/CommandMenu";
 import { DayStatus } from "@/components/shell/DayStatus";
 import { DayToggle } from "@/components/shell/DayToggle";
 import { buttonStyles } from "@/components/ui/styles";
+
+function WorkspaceMark({ name }: { name: string }) {
+  return (
+    <span className="flex size-5 shrink-0 items-center justify-center rounded bg-ink text-[11px] font-semibold text-surface">
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const [user, t, locale] = await Promise.all([requireUser(), getT(), getLocale()]);
@@ -18,61 +28,65 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const [session, fmt] = await Promise.all([currentSession(user.viewer), getFormatters(user.viewer.timeZone)]);
   const since = session ? fmt.time(session.startedAt) : null;
 
-  const dayControls = (
-    <div className="flex flex-col gap-2 px-3 pb-2">
-      <div>
-        <p className="text-sm font-medium">{user.name}</p>
-        <DayStatus since={since} t={t.attendance} />
+  const account = (
+    <div className="flex flex-col gap-2 px-2">
+      <div className="flex items-center gap-2">
+        <span className="flex size-6 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand-soft-ink">
+          {user.name.trim().charAt(0)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium">{user.name}</p>
+          <DayStatus since={since} t={t.attendance} />
+        </div>
       </div>
       <DayToggle active={Boolean(session)} startLabel={t.attendance.startDay} endLabel={t.attendance.endDay} />
     </div>
   );
 
   const preferences = (
-    <>
+    <div className="flex flex-col gap-0.5 [&>*]:h-7 [&>*]:justify-start [&>*]:px-2">
       <LanguageSwitch current={locale} label={t.nav.language} />
       <ThemeSwitch lightLabel={t.nav.themeLight} darkLabel={t.nav.themeDark} />
-      <form action={logout}>
-        <button type="submit" className={`${buttonStyles.ghost} w-full justify-start`}>
-          <LogOut className="size-4 rtl:-scale-x-100" aria-hidden />
+      <form action={logout} className="contents">
+        <button type="submit" className={`${buttonStyles.ghost} h-7 justify-start px-2`}>
+          <LogOut className="rtl:-scale-x-100" aria-hidden />
           {t.nav.signOut}
         </button>
       </form>
-    </>
+    </div>
   );
 
   return (
-    <div className="min-h-screen md:flex">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 border-e border-line bg-surface px-3 py-5 md:flex">
-        <Link href="/" className="px-3 text-base font-semibold text-brand">
-          {user.tenant.name}
+    <div className="min-h-screen bg-surface md:flex md:h-screen md:overflow-hidden md:bg-canvas">
+      <aside className="hidden w-[220px] shrink-0 flex-col gap-4 px-2 py-3 md:flex">
+        <Link href="/" className="flex h-7 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-surface-hover">
+          <WorkspaceMark name={user.tenant.name} />
+          <span className="truncate">{user.tenant.name}</span>
         </Link>
-        <Link href="/calls/new" className={buttonStyles.primary}>
-          <Plus className="size-4" aria-hidden />
-          {t.nav.logCall}
-        </Link>
-        <SidebarNav labels={t.nav} isManager={isManager} />
-        <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-4">
-          {dayControls}
-          <div className="flex flex-col items-stretch [&>*]:justify-start">{preferences}</div>
+        <CommandMenuSidebarItem label={t.nav.commandMenu} />
+        <SidebarNav labels={t.nav} isManager={isManager} manageLabel={t.nav.manage} />
+        <div className="mt-auto flex flex-col gap-3">
+          {account}
+          {preferences}
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-3 backdrop-blur md:hidden">
-        <div className="flex flex-col">
-          <Link href="/" className="font-semibold text-brand">
+      <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-line bg-surface px-3 md:hidden">
+        <Link href="/" className="flex items-center gap-2 text-sm font-medium">
+          <WorkspaceMark name={user.tenant.name} />
+          <span className="flex flex-col leading-tight">
             {user.tenant.name}
-          </Link>
-          <DayStatus since={since} t={t.attendance} />
-        </div>
-        <details className="group relative">
-          <summary className={`${buttonStyles.ghost} list-none [&::-webkit-details-marker]:hidden`} aria-label={t.nav.more}>
-            <Menu className="size-5" aria-hidden />
+            <DayStatus since={since} t={t.attendance} />
+          </span>
+        </Link>
+        <details className="relative">
+          <summary className={`${buttonStyles.ghost} list-none px-2 [&::-webkit-details-marker]:hidden`} aria-label={t.nav.more}>
+            <Menu aria-hidden />
           </summary>
-          <div className="absolute end-0 top-full mt-2 flex w-56 flex-col rounded-xl border border-line bg-surface p-2 shadow-lg [&>*]:justify-start">
-            <div className="py-2">{dayControls}</div>
+          <div className="absolute end-0 top-full z-30 mt-1 flex w-60 flex-col gap-2 rounded-lg border border-line bg-surface p-2 shadow-strong">
+            {account}
             {isManager && (
-              <>
+              <div className="flex flex-col gap-0.5 border-t border-line pt-2 [&>*]:h-7 [&>*]:justify-start [&>*]:px-2">
                 <Link href="/activity" className={buttonStyles.ghost}>
                   {t.nav.activity}
                 </Link>
@@ -82,15 +96,22 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                 <Link href="/products" className={buttonStyles.ghost}>
                   {t.nav.products}
                 </Link>
-              </>
+              </div>
             )}
-            {preferences}
+            <div className="border-t border-line pt-2">{preferences}</div>
           </div>
         </details>
       </header>
 
-      <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 pt-6 pb-28 md:px-8 md:py-8">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col md:my-2 md:me-2 md:overflow-hidden md:rounded-lg md:border md:border-line md:bg-surface">
+        <div className="hidden md:block">
+          <AppHeader labels={t.nav} isManager={isManager} commandLabel={t.nav.commandMenu} />
+        </div>
+        <main className="flex-1 bg-surface px-4 pt-5 pb-24 md:overflow-y-auto md:px-6 md:py-5">{children}</main>
+      </div>
+
       <BottomNav labels={t.nav} />
+      <CommandMenu labels={t.command} nav={t.nav} isManager={isManager} />
     </div>
   );
 }

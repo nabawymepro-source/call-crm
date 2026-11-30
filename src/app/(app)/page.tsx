@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, Clock, Plus, Search } from "lucide-react";
+import { ChevronLeft, Clock, Search } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { listFollowUps, myDay } from "@/server/data/calls";
 import { myAttendance } from "@/server/data/attendance";
@@ -8,7 +8,7 @@ import { format } from "@/i18n/dictionaries";
 import { StatTile } from "@/components/ui/StatTile";
 import { ResultBadge } from "@/components/ui/ResultBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { buttonStyles, fieldStyles, panelStyles } from "@/components/ui/styles";
+import { fieldStyles, panelStyles } from "@/components/ui/styles";
 
 export default async function TodayPage() {
   const user = await requireUser();
@@ -26,7 +26,7 @@ export default async function TodayPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-ink-soft">{fmt.longDate(new Date())}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{format(t.today.greeting, { name: user.name })}</h1>
+          <h1 className="text-xl font-semibold">{format(t.today.greeting, { name: user.name })}</h1>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
             <Clock className="size-4" aria-hidden />
             {t.attendance.activeToday}:{" "}
@@ -34,17 +34,11 @@ export default async function TodayPage() {
             {attendance?.firstIn && <span>· {format(t.attendance.since, { time: fmt.time(attendance.firstIn) })}</span>}
           </p>
         </div>
-        <div className="hidden md:block">
-          <Link href="/calls/new" className={buttonStyles.primary}>
-            <Plus className="size-4" aria-hidden />
-            {t.nav.logCall}
-          </Link>
-        </div>
       </div>
 
       <form action="/search" className="relative">
-        <Search className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-faint" aria-hidden />
-        <input name="q" type="search" placeholder={t.today.searchPlaceholder} className={`${fieldStyles} ps-11 py-3`} />
+        <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 stroke-[1.6] text-ink-faint" aria-hidden />
+        <input name="q" type="search" placeholder={t.today.searchPlaceholder} className={`${fieldStyles} h-10 ps-9`} />
       </form>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

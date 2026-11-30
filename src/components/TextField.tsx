@@ -5,7 +5,7 @@ type Props = InputHTMLAttributes<HTMLInputElement> & { label: string; name: stri
 
 export function TextField({ label, name, hint, ...input }: Props) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className="flex flex-col gap-1">
       <span className={labelStyles}>{label}</span>
       <input name={name} className={fieldStyles} {...input} />
       {hint && <span className="text-xs text-ink-faint">{hint}</span>}

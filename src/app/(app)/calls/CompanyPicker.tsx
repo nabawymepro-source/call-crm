@@ -60,9 +60,9 @@ export function CompanyPicker({ t, initial, initialText = "", onSelect }: Props)
     return (
       <div className="flex flex-col gap-1.5">
         <span className={labelStyles}>{t.company}</span>
-        <div className="flex items-center gap-3 rounded-lg border border-line-strong bg-surface-muted px-3 py-2.5">
-          <Building2 className="size-4 text-ink-soft" aria-hidden />
-          <span className="flex-1 font-medium">{selected.name}</span>
+        <div className="flex h-8 items-center gap-2 rounded-lg border border-line bg-surface-subtle px-2">
+          <Building2 className="size-4 stroke-[1.6] text-ink-faint" aria-hidden />
+          <span className="flex-1 text-sm font-medium">{selected.name}</span>
           <button type="button" onClick={clear} className="flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
             <X className="size-4" aria-hidden />
             {t.changeCompany}
@@ -100,16 +100,16 @@ export function CompanyPicker({ t, initial, initialText = "", onSelect }: Props)
         />
         <input type="hidden" name="companyId" value="" />
         {open && hasText && suggestions.matches.length > 0 && (
-          <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-line bg-surface shadow-lg">
+          <ul className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-line bg-surface p-1 shadow-strong">
             {suggestions.matches.map((company) => (
               <li key={company.id}>
                 <button
                   type="button"
                   onClick={() => choose(company)}
-                  className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-start hover:bg-surface-muted"
+                  className="flex min-h-8 w-full items-center justify-between gap-3 rounded-md px-2 py-1 text-start text-sm hover:bg-surface-hover"
                 >
                   <span>
-                    <span className="block font-medium">{company.name}</span>
+                    <span className="block text-ink">{company.name}</span>
                     {company.phone && (
                       <span className="block text-xs text-ink-faint" dir="ltr">
                         {company.phone}
@@ -120,7 +120,7 @@ export function CompanyPicker({ t, initial, initialText = "", onSelect }: Props)
                 </button>
               </li>
             ))}
-            <li className="flex items-center gap-2 border-t border-line px-3 py-2 text-xs text-ink-soft">
+            <li className="mt-1 flex items-center gap-2 border-t border-line px-2 pt-1.5 pb-1 text-xs text-ink-faint">
               <Plus className="size-3.5" aria-hidden />
               {t.newCompany}: {text}
             </li>
@@ -128,7 +128,7 @@ export function CompanyPicker({ t, initial, initialText = "", onSelect }: Props)
         )}
       </div>
       {showWarning && (
-        <p className="flex items-start gap-2 rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn-ink" role="status">
+        <p className="flex items-start gap-2 rounded-lg bg-warn-soft px-2 py-1.5 text-sm text-warn-ink" role="status">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           {suggestions.exact ? t.exactFound.replace("{name}", suggestions.exact.name) : t.similarFound}
         </p>

@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 import Script from "next/script";
 import { getLocale, getT, getTheme } from "@/i18n/server";
 import { dirFor } from "@/i18n/dictionaries";
 import "./globals.css";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
 
 const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-plex-arabic",
@@ -20,8 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f6f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#121211" },
+    { media: "(prefers-color-scheme: light)", color: "#f1f1f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d1d1d" },
   ],
 };
 
@@ -33,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       dir={dirFor(locale)}
       data-theme={theme ?? "light"}
       suppressHydrationWarning
-      className={`${plexArabic.variable} h-full antialiased`}
+      className={`${inter.variable} ${plexArabic.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-canvas text-ink">
         {!theme && (

@@ -2,7 +2,6 @@ import { requireUser } from "@/server/session";
 import { listProducts } from "@/server/data/products";
 import { getT } from "@/i18n/server";
 import { toDateTimeInput } from "@/lib/time";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { CallForm } from "../CallForm";
 
 export default async function NewCallPage({ searchParams }: PageProps<"/calls/new">) {
@@ -19,8 +18,7 @@ export default async function NewCallPage({ searchParams }: PageProps<"/calls/ne
       : null;
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <PageHeader title={t.call.newTitle} />
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <CallForm
         callId={null}
         t={t.call}

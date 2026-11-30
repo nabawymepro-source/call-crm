@@ -7,7 +7,7 @@ import { format } from "@/i18n/dictionaries";
 import { parseDateTimeInput, startOfDayInZone, toDateInput } from "@/lib/time";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatTile } from "@/components/ui/StatTile";
-import { buttonStyles, fieldStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles, fieldStyles, tableStyles } from "@/components/ui/styles";
 import { EndSessionButton } from "./EndSessionButton";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -69,28 +69,28 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
         <StatTile label={t.activity.teamTotal} value={fmt.duration(totalMs, t.attendance.duration)} />
       </div>
 
-      <section className={`${panelStyles} overflow-x-auto`}>
-        <table className="w-full min-w-[640px] text-sm">
-          <thead className="border-b border-line text-ink-soft">
-            <tr>
-              <th className="px-4 py-3 text-start font-medium">{t.activity.person}</th>
-              <th className="px-4 py-3 text-start font-medium">{t.activity.status}</th>
-              <th className="px-4 py-3 text-start font-medium">{t.activity.firstIn}</th>
-              <th className="px-4 py-3 text-start font-medium">{t.activity.lastOut}</th>
-              <th className="px-4 py-3 text-start font-medium">{t.activity.total}</th>
-              <th className="px-4 py-3" />
+      <section className={tableStyles.wrap}>
+        <table className={`${tableStyles.table} min-w-[640px]`}>
+          <thead>
+            <tr className={tableStyles.headRow}>
+              <th className={tableStyles.head}>{t.activity.person}</th>
+              <th className={tableStyles.head}>{t.activity.status}</th>
+              <th className={tableStyles.head}>{t.activity.firstIn}</th>
+              <th className={tableStyles.head}>{t.activity.lastOut}</th>
+              <th className={tableStyles.head}>{t.activity.total}</th>
+              <th className={tableStyles.head} />
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             {team.map((person) => {
               const a = person.attendance;
               return (
-                <tr key={person.id} className={a ? "" : "text-ink-faint"}>
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-ink">{person.name}</p>
-                    <p className="text-xs text-ink-faint">{t.roles[person.role]}</p>
+                <tr key={person.id} className={`${tableStyles.row} ${a ? "" : "[&_td]:text-ink-faint"}`}>
+                  <td className={`${tableStyles.cell}`}>
+                    <span className="font-medium text-ink">{person.name}</span>
+                    <span className="ms-2 text-xs text-ink-faint">{t.roles[person.role]}</span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className={`${tableStyles.cell}`}>
                     {a?.activeSince ? (
                       <span className="inline-flex items-center gap-1.5 rounded-md bg-good-soft px-2 py-0.5 text-xs font-medium text-good-ink">
                         <span className="size-1.5 rounded-full bg-good-ink" />
@@ -108,13 +108,13 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">{a?.firstIn ? fmt.time(a.firstIn) : "—"}</td>
-                  <td className="px-4 py-3 tabular-nums">{a?.lastOut ? fmt.time(a.lastOut) : "—"}</td>
-                  <td className="px-4 py-3">
+                  <td className={`${tableStyles.cell} tabular-nums`}>{a?.firstIn ? fmt.time(a.firstIn) : "—"}</td>
+                  <td className={`${tableStyles.cell} tabular-nums`}>{a?.lastOut ? fmt.time(a.lastOut) : "—"}</td>
+                  <td className={`${tableStyles.cell}`}>
                     {a ? (
                       <>
                         <span className="font-semibold tabular-nums text-ink">{fmt.duration(a.totalMs, t.attendance.duration)}</span>
-                        <span className="block text-xs text-ink-faint">
+                        <span className="ms-2 text-xs text-ink-faint">
                           {format(t.activity.sessions, { count: fmt.number(a.sessions.length) })}
                         </span>
                       </>
@@ -122,7 +122,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
                       "—"
                     )}
                   </td>
-                  <td className="px-4 py-3 text-end">
+                  <td className={`${tableStyles.cell} text-end`}>
                     {a?.activeSince && person.id !== manager.id && (
                       <EndSessionButton userId={person.id} label={t.activity.endNow} />
                     )}

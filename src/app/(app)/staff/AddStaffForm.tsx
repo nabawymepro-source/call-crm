@@ -5,6 +5,7 @@ import { addStaff } from "@/server/actions/staff";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { TextField } from "@/components/TextField";
 import { SubmitButton } from "@/components/SubmitButton";
+import { fieldStyles, labelStyles } from "@/components/ui/styles";
 
 type Props = { t: Dictionary["staff"]; roles: Dictionary["roles"] };
 
@@ -12,18 +13,14 @@ export function AddStaffForm({ t, roles }: Props) {
   const [state, action, pending] = useActionState(addStaff, undefined);
 
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
-      <h2 className="text-lg font-semibold">{t.addTitle}</h2>
+    <form action={action} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+      <h2 className="text-sm font-semibold">{t.addTitle}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label={t.name} name="name" required maxLength={120} />
         <TextField label={t.email} name="email" type="email" dir="ltr" required />
-        <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-ink">{t.role}</span>
-          <select
-            name="role"
-            defaultValue="STAFF"
-            className="rounded-lg border border-line-strong bg-surface px-3 py-2 text-base outline-none focus:border-brand"
-          >
+        <label className="flex flex-col gap-1">
+          <span className={labelStyles}>{t.role}</span>
+          <select name="role" defaultValue="STAFF" className={fieldStyles}>
             <option value="STAFF">{roles.STAFF}</option>
             <option value="MANAGER">{roles.MANAGER}</option>
           </select>

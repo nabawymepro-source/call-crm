@@ -7,7 +7,7 @@ import { CallResult } from "@/generated/prisma/enums";
 import { saveCall, type SaveCallState } from "@/server/actions/calls";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { SubmitButton } from "@/components/SubmitButton";
-import { buttonStyles, fieldStyles, labelStyles, panelStyles } from "@/components/ui/styles";
+import { buttonStyles, fieldStyles, labelStyles, panelStyles, textAreaStyles } from "@/components/ui/styles";
 import { CompanyPicker, type CompanyOption } from "./CompanyPicker";
 
 export type CallFormInitial = {
@@ -34,8 +34,8 @@ type Props = {
 };
 
 const MAIN_RESULTS = [
-  { value: CallResult.INTERESTED, icon: ThumbsUp, tone: "has-checked:border-good-ink has-checked:bg-good-soft has-checked:text-good-ink" },
-  { value: CallResult.NOT_INTERESTED, icon: ThumbsDown, tone: "has-checked:border-bad-ink has-checked:bg-bad-soft has-checked:text-bad-ink" },
+  { value: CallResult.INTERESTED, icon: ThumbsUp, tone: "has-checked:border-good-ink/40 has-checked:bg-good-soft has-checked:text-good-ink" },
+  { value: CallResult.NOT_INTERESTED, icon: ThumbsDown, tone: "has-checked:border-bad-ink/40 has-checked:bg-bad-soft has-checked:text-bad-ink" },
 ] as const;
 
 const EXTRA_RESULTS = [CallResult.NO_ANSWER, CallResult.CALL_BACK] as const;
@@ -95,10 +95,10 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
       <input type="hidden" name="returnTo" value={returnTo} />
 
-      <section className={`${panelStyles} flex flex-col gap-4 p-4 sm:p-5`}>
+      <section className={`${panelStyles} flex flex-col gap-4 p-4`}>
         <CompanyPicker t={t} initial={initial.company} initialText={initialCompanyText} onSelect={onCompanySelect} />
         <details className="group" open={Boolean(initial.company?.phone || initial.company?.contactPerson)}>
-          <summary className="cursor-pointer text-sm font-medium text-brand marker:content-none">
+          <summary className="cursor-pointer list-none text-sm text-ink-soft marker:content-none hover:text-ink [&::-webkit-details-marker]:hidden">
             <span className="inline-flex items-center gap-1">
               <Plus className="size-4 group-open:rotate-45 transition-transform" aria-hidden />
               {t.contact}
@@ -115,12 +115,12 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
 
       <section className={`${panelStyles} flex flex-col gap-4 p-4 sm:p-5`}>
         <fieldset className="flex flex-col gap-2">
-          <legend className={`${labelStyles} mb-2`}>{t.result}</legend>
+          <legend className={`${labelStyles} mb-1.5`}>{t.result}</legend>
           <div className="grid grid-cols-2 gap-3">
             {MAIN_RESULTS.map(({ value, icon: Icon, tone }) => (
               <label
                 key={value}
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line-strong px-3 py-3.5 text-base font-semibold transition-colors hover:bg-surface-muted has-checked:border-2 ${tone}`}
+                className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-line bg-surface text-sm font-medium text-ink-soft transition-colors hover:bg-surface-hover has-focus-visible:border-brand-line ${tone}`}
               >
                 <input
                   type="radio"
@@ -130,7 +130,7 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
                   onChange={() => onResultChange(value)}
                   className="sr-only"
                 />
-                <Icon className="size-5" aria-hidden />
+                <Icon className="size-4 stroke-[1.6]" aria-hidden />
                 {results[value]}
               </label>
             ))}
@@ -140,7 +140,7 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
             {EXTRA_RESULTS.map((value) => (
               <label
                 key={value}
-                className="cursor-pointer rounded-full border border-line-strong px-3 py-1.5 text-sm transition-colors hover:bg-surface-muted has-checked:border-warn-ink has-checked:bg-warn-soft has-checked:text-warn-ink"
+                className="flex h-7 cursor-pointer items-center rounded-md border border-line px-2 text-sm text-ink-soft transition-colors hover:bg-surface-hover has-checked:border-warn-ink/40 has-checked:bg-warn-soft has-checked:text-warn-ink"
               >
                 <input
                   type="radio"
@@ -157,12 +157,12 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
         </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className={`${labelStyles} mb-2`}>{t.products}</legend>
+          <legend className={`${labelStyles} mb-1.5`}>{t.products}</legend>
           <div className="flex flex-wrap gap-2">
             {products.map((product) => (
               <label
                 key={product.id}
-                className="group flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3.5 py-1.5 text-sm transition-colors hover:bg-surface-muted has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
+                className="group flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2 text-sm text-ink-soft transition-colors hover:bg-surface-hover has-checked:border-brand-line has-checked:bg-brand-soft has-checked:text-brand-soft-ink"
               >
                 <input
                   type="checkbox"
@@ -180,8 +180,8 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
               type="button"
               onClick={() => setShowOther((v) => !v)}
               aria-pressed={showOther}
-              className={`flex items-center gap-1.5 rounded-full border border-dashed px-3.5 py-1.5 text-sm ${
-                showOther ? "border-brand bg-brand-soft text-brand-soft-ink" : "border-line-strong text-ink-soft"
+              className={`flex h-7 items-center gap-1.5 rounded-md border border-dashed px-2 text-sm ${
+                showOther ? "border-brand-line bg-brand-soft text-brand-soft-ink" : "border-line-strong text-ink-faint"
               }`}
             >
               <Plus className="size-3.5" aria-hidden />
@@ -207,7 +207,7 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
             rows={4}
             maxLength={5000}
             placeholder={t.notesHint}
-            className={`${fieldStyles} resize-y`}
+            className={`${textAreaStyles} resize-y`}
           />
         </label>
 
@@ -242,7 +242,7 @@ export function CallForm({ callId, t, results, products, initial, initialCompany
         </p>
       )}
 
-      <div className="sticky bottom-16 z-10 -mx-4 flex gap-3 border-t border-line bg-canvas/95 px-4 py-3 backdrop-blur md:bottom-0 md:mx-0 md:border-0 md:px-0">
+      <div className="sticky bottom-14 z-10 -mx-4 flex gap-2 border-t border-line bg-surface px-4 py-3 md:-bottom-5 md:mx-0 md:px-0">
         <SubmitButton pending={pending} label={t.save} pendingLabel={t.saving} />
         <Link href={cancelHref} className={buttonStyles.secondary}>
           {t.cancel}

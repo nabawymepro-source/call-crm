@@ -27,7 +27,7 @@ export function SearchBox({ initial, placeholder, searchingLabel }: { initial: s
 
   return (
     <div className="relative">
-      <Search className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-ink-faint" aria-hidden />
+      <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 stroke-[1.6] text-ink-faint" aria-hidden />
       <input
         type="search"
         value={value}
@@ -36,11 +36,11 @@ export function SearchBox({ initial, placeholder, searchingLabel }: { initial: s
         autoFocus
         autoComplete="off"
         aria-label={placeholder}
-        className={`${fieldStyles} py-3.5 ps-11 pe-11 text-lg`}
+        className={`${fieldStyles} h-10 ps-9 pe-9`}
       />
       {pending && (
         <LoaderCircle
-          className="absolute end-3.5 top-1/2 size-5 -translate-y-1/2 animate-spin text-ink-faint"
+          className="absolute end-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-ink-faint"
           aria-label={searchingLabel}
         />
       )}
