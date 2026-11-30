@@ -15,7 +15,7 @@ export function LoginForm({ t }: { t: Dictionary["login"] }) {
       <TextField label={t.password} name="password" type="password" autoComplete="current-password" dir="ltr" required />
       {state?.error && (
         <p role="alert" className="text-sm text-bad-ink">
-          {t.invalid}
+          {t[state.error]}
         </p>
       )}
       <SubmitButton pending={pending} label={t.submit} pendingLabel={t.submitting} />

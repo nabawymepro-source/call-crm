@@ -2,7 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { LOCALE_COOKIE, THEME_COOKIE } from "@/i18n/server";
@@ -12,10 +12,11 @@ import { prisma } from "../prisma";
 import { createSession, deleteSession, getCurrentUser } from "../session";
 import { tenantDb } from "../tenant-db";
 import { checkIn, checkOut } from "../data/attendance";
+import { clientIp, isLoginLocked, recordLoginAttempt } from "../login-throttle";
 
 const TIMING_SAFE_DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
-export type LoginState = { error?: "invalid" } | undefined;
+export type LoginState = { error?: "invalid" | "locked" } | undefined;
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -31,6 +32,11 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
   const parsed = loginSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid" };
 
+  const requestHeaders = await headers();
+  const ip = clientIp(requestHeaders.get("x-forwarded-for"), requestHeaders.get("x-real-ip"));
+  const { email } = parsed.data;
+  if (await isLoginLocked(email, ip)) return { error: "locked" };
+
   const tenant = await currentTenant();
   if (!tenant) return { error: "invalid" };
   const tenantId = tenant.id;
@@ -40,7 +46,9 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
     select: { id: true, tenantId: true, passwordHash: true, active: true, role: true },
   });
   const passwordMatches = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? TIMING_SAFE_DUMMY_HASH);
-  if (!user || !user.active || !passwordMatches) return { error: "invalid" };
+  const success = Boolean(user?.active && passwordMatches);
+  await recordLoginAttempt(email, ip, success);
+  if (!user || !success) return { error: "invalid" };
 
   await createSession({ userId: user.id, tenantId: user.tenantId });
   await checkIn({

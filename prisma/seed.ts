@@ -24,7 +24,7 @@ async function main() {
   const tenant = await prisma.tenant.upsert({
     where: { slug },
     update: {},
-    create: { slug, name: tenantName },
+    create: { slug, name: tenantName, timeZone: process.env.SEED_TENANT_TIMEZONE ?? "Africa/Cairo" },
   });
 
   await prisma.user.upsert({

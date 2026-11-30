@@ -5,7 +5,7 @@ export type TenantContext = { tenantId: string; userId: string | null };
 type Args = Record<string, unknown>;
 type Data = Record<string, unknown>;
 
-const GLOBAL_MODELS = new Set<string>(["Tenant"]);
+const GLOBAL_MODELS = new Set<string>(["Tenant", "LoginAttempt"]);
 
 const WHERE_OPERATIONS = new Set([
   "findUnique",

@@ -33,6 +33,11 @@ const en = {
     called: "Called before",
     notCalled: "Not called yet",
   },
+  errors: {
+    notFoundTitle: "Page not found",
+    notFound: "This page doesn't exist, or you can't see it.",
+    home: "Go to Today",
+  },
   login: {
     title: "Sign in",
     subtitle: "Use the email and password your manager gave you.",
@@ -41,6 +46,7 @@ const en = {
     submit: "Sign in",
     submitting: "Signing in…",
     invalid: "Wrong email or password.",
+    locked: "Too many failed attempts. Try again in 15 minutes.",
   },
   roles: { MANAGER: "Manager", STAFF: "Sales staff" },
   results: {
@@ -296,6 +302,11 @@ const ar: Dictionary = {
     called: "اتكلمت قبل كده",
     notCalled: "ماتكلمتش",
   },
+  errors: {
+    notFoundTitle: "الصفحة مش موجودة",
+    notFound: "الصفحة دي مش موجودة، أو مش مسموح لك تشوفها.",
+    home: "روح للنهارده",
+  },
   login: {
     title: "تسجيل الدخول",
     subtitle: "استخدم الإيميل وكلمة المرور اللي أعطاها لك المدير.",
@@ -304,6 +315,7 @@ const ar: Dictionary = {
     submit: "دخول",
     submitting: "جاري الدخول…",
     invalid: "الإيميل أو كلمة المرور غلط.",
+    locked: "محاولات غلط كتير. حاول تاني بعد ١٥ دقيقة.",
   },
   roles: { MANAGER: "مدير", STAFF: "موظف مبيعات" },
   results: {
