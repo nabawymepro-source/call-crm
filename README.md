@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Call CRM
 
-## Getting Started
+A web CRM for a sales team that logs calls to companies. Managers see per-person activity, interested companies and reports. Works in desktop and mobile browsers, in Arabic (RTL) and English.
 
-First, run the development server:
+Stack: Next.js 16 (App Router, server actions), TypeScript, Tailwind, PostgreSQL with Prisma 7, Vitest.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env
+npm run db:local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run db:local` starts Prisma's local Postgres and prints its TCP URL. Put it in `.env` as `DATABASE_URL`, and the shadow URL (next port) as `SHADOW_DATABASE_URL`. With Docker you can use `docker compose up -d` and the URLs in `.env.example` instead.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The seed creates the tenant and the first manager from the `SEED_*` values in `.env`. Sign in at http://localhost:3000 with them.
 
-## Learn More
+## Checks
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+CI (`.github/workflows/ci.yml`) runs all three against a Postgres service on every push and pull request.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tenancy
 
-## Deploy on Vercel
+The app runs for one company today but is built to serve many:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Every table except `Tenant` has a `tenantId`, and emails and other names are unique per tenant.
+- Application code reaches the database only through `tenantDb(ctx)` (`src/server/tenant-db.ts`). It adds the tenant to every filter, stamps `tenantId`, `createdById` and `updatedById` on writes, ignores attempts to change `tenantId`, and refuses to touch the `Tenant` table. New models are scoped automatically.
+- The plain `prisma` client is used only to sign in, to read the signed-in user's tenant and in the seed.
+- The tenant comes from the signed session cookie, never from the request.
+- `tests/tenant-isolation.test.ts` creates two tenants and checks that one can't read, change, delete or plant rows in the other.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Steps to go multi-tenant:
+
+1. Pick the tenant at sign-in (subdomain or company code) instead of `DEFAULT_TENANT_SLUG`.
+2. Turn on Postgres row-level security on every tenant table as a second line of defence, with the app connecting as a role that can't bypass it.
+3. Add a super-admin screen to create tenants and their first manager.
+
+## Roles
+
+- **Manager:** sees everything, manages staff.
+- **Sales staff:** sees and edits only their own calls.
+
+Role checks live in `requireUser()` and `requireManager()` (`src/server/session.ts`) and run in every page and server action. Hiding things in the UI is never the only check.
+
+## Deploying and backups
+
+Needs Node 24 and PostgreSQL 15+. Set `DATABASE_URL`, a random `SESSION_SECRET` of at least 32 characters and `DEFAULT_TENANT_SLUG`, then run `npm run db:deploy`, `npm run build` and `npm start` behind HTTPS. Use a managed Postgres with daily automated backups and point-in-time recovery, and test a restore before go-live.
