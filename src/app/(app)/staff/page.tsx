@@ -14,12 +14,12 @@ export default async function StaffPage() {
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-2xl font-bold">{t.staff.title}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t.staff.subtitle}</p>
+        <p className="mt-1 text-sm text-ink-soft">{t.staff.subtitle}</p>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-slate-600">
+          <thead className="bg-surface-muted text-ink-soft">
             <tr>
               <th className="px-4 py-3 text-start font-medium">{t.staff.name}</th>
               <th className="px-4 py-3 text-start font-medium">{t.staff.email}</th>
@@ -28,9 +28,9 @@ export default async function StaffPage() {
               <th className="px-4 py-3 text-start font-medium">{t.staff.actions}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {people.map((person) => (
-              <tr key={person.id} className={person.active ? "" : "text-slate-400"}>
+              <tr key={person.id} className={person.active ? "" : "text-ink-faint"}>
                 <td className="px-4 py-3 font-medium">{person.name}</td>
                 <td className="px-4 py-3" dir="ltr">
                   <span className="block text-start">{person.email}</span>
@@ -39,7 +39,7 @@ export default async function StaffPage() {
                 <td className="px-4 py-3">
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      person.active ? "bg-brand-50 text-brand-700" : "bg-slate-100 text-slate-500"
+                      person.active ? "bg-good-soft text-good-ink" : "bg-idle-soft text-ink-soft"
                     }`}
                   >
                     {person.active ? t.staff.active : t.staff.inactive}
@@ -47,7 +47,7 @@ export default async function StaffPage() {
                 </td>
                 <td className="px-4 py-3">
                   {person.id === manager.id ? (
-                    <span className="text-xs text-slate-400">{t.staff.you}</span>
+                    <span className="text-xs text-ink-faint">{t.staff.you}</span>
                   ) : (
                     <StaffActiveToggle
                       userId={person.id}

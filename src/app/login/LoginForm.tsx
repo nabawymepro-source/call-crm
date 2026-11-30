@@ -14,7 +14,7 @@ export function LoginForm({ t }: { t: Dictionary["login"] }) {
       <TextField label={t.email} name="email" type="email" autoComplete="email" dir="ltr" required />
       <TextField label={t.password} name="password" type="password" autoComplete="current-password" dir="ltr" required />
       {state?.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-bad-ink">
           {t.invalid}
         </p>
       )}

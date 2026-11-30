@@ -3,6 +3,12 @@ import bcrypt from "bcryptjs";
 import { Role } from "../src/generated/prisma/enums";
 import { prisma } from "../src/server/prisma";
 
+const DEFAULT_PRODUCTS = [
+  { name: "بطاطا", color: "#a16207" },
+  { name: "ليمون", color: "#eab308" },
+  { name: "فراولة", color: "#dc2626" },
+];
+
 function requiredEnv(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is required to seed the first manager`);
@@ -33,7 +39,15 @@ async function main() {
     },
   });
 
-  console.log(`Seeded tenant "${tenant.slug}" with manager ${email}`);
+  for (const [index, product] of DEFAULT_PRODUCTS.entries()) {
+    await prisma.product.upsert({
+      where: { tenantId_name: { tenantId: tenant.id, name: product.name } },
+      update: {},
+      create: { tenantId: tenant.id, ...product, sortOrder: index },
+    });
+  }
+
+  console.log(`Seeded tenant "${tenant.slug}" with manager ${email} and ${DEFAULT_PRODUCTS.length} products`);
 }
 
 main()

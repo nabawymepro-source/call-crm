@@ -5,7 +5,7 @@ import { z } from "zod";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { LOCALE_COOKIE } from "@/i18n/server";
+import { LOCALE_COOKIE, THEME_COOKIE } from "@/i18n/server";
 import { isLocale } from "@/i18n/dictionaries";
 import { prisma } from "../prisma";
 import { createSession, deleteSession } from "../session";
@@ -46,6 +46,12 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
 export async function logout() {
   await deleteSession();
   redirect("/login");
+}
+
+export async function setTheme(theme: string) {
+  if (theme !== "light" && theme !== "dark") return;
+  (await cookies()).set(THEME_COOKIE, theme, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  revalidatePath("/", "layout");
 }
 
 export async function setLocale(locale: string) {

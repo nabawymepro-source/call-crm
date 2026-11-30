@@ -13,10 +13,10 @@ export default async function LoginPage() {
       <div className="absolute end-4 top-4">
         <LanguageSwitch current={locale} label={t.nav.language} />
       </div>
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-sm font-semibold text-brand-600">{t.appName}</p>
+      <div className="w-full max-w-sm rounded-xl border border-line bg-surface p-6 sm:p-8">
+        <p className="text-sm font-semibold text-brand">{t.appName}</p>
         <h1 className="mt-1 text-2xl font-bold">{t.login.title}</h1>
-        <p className="mt-2 mb-6 text-sm text-slate-500">{t.login.subtitle}</p>
+        <p className="mt-2 mb-6 text-sm text-ink-soft">{t.login.subtitle}</p>
         <LoginForm t={t.login} />
       </div>
     </main>

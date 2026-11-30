@@ -17,15 +17,27 @@ enum Locale {
   en
 }
 
+enum CallResult {
+  INTERESTED
+  NOT_INTERESTED
+  NO_ANSWER
+  CALL_BACK
+}
+
 model Tenant {
   id            String   @id @default(cuid())
   slug          String   @unique
   name          String
   defaultLocale Locale   @default(ar)
+  timeZone      String   @default("Africa/Cairo")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  users User[]
+  users        User[]
+  companies    Company[]
+  products     Product[]
+  calls        Call[]
+  callProducts CallProduct[]
 }
 
 model User {
@@ -42,7 +54,92 @@ model User {
   updatedById  String?
 
   tenant Tenant @relation(fields: [tenantId], references: [id])
+  calls  Call[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
+}
+
+model Company {
+  id             String   @id @default(cuid())
+  tenantId       String
+  name           String
+  normalizedName String
+  contactPerson  String?
+  phone          String?
+  email          String?
+  country        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  createdById    String?
+  updatedById    String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  calls  Call[]
+
+  @@index([tenantId, normalizedName])
+  @@index([tenantId, phone])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  color       String   @default("#888780")
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant Tenant        @relation(fields: [tenantId], references: [id])
+  calls  CallProduct[]
+
+  @@unique([tenantId, name])
+}
+
+model Call {
+  id              String     @id @default(cuid())
+  tenantId        String
+  companyId       String
+  userId          String
+  calledAt        DateTime
+  result          CallResult
+  notes           String
+  otherProducts   String?
+  followUpOn      DateTime?
+  followUpDoneAt  DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  createdById     String?
+  updatedById     String?
+
+  tenant   Tenant        @relation(fields: [tenantId], references: [id])
+  company  Company       @relation(fields: [companyId], references: [id])
+  user     User          @relation(fields: [userId], references: [id])
+  products CallProduct[]
+
+  @@index([tenantId, calledAt])
+  @@index([tenantId, userId, calledAt])
+  @@index([tenantId, companyId, calledAt])
+  @@index([tenantId, followUpOn])
+}
+
+model CallProduct {
+  id          String   @id @default(cuid())
+  tenantId    String
+  callId      String
+  productId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id])
+  call    Call    @relation(fields: [callId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([callId, productId])
+  @@index([tenantId, productId])
 }

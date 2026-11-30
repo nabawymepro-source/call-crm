@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { Role } from "@/generated/prisma/enums";
 import { prisma } from "./prisma";
 import { tenantDb } from "./tenant-db";
+import type { Viewer } from "./viewer";
 
 export const SESSION_COOKIE = "session";
 const SESSION_DAYS = 7;
@@ -65,11 +66,12 @@ export const getCurrentUser = cache(async () => {
 
   const tenant = await prisma.tenant.findUnique({
     where: { id: user.tenantId },
-    select: { id: true, name: true, defaultLocale: true },
+    select: { id: true, name: true, defaultLocale: true, timeZone: true },
   });
   if (!tenant) return null;
 
-  return { ...user, tenant, db };
+  const viewer: Viewer = { id: user.id, role: user.role, timeZone: tenant.timeZone, db };
+  return { ...user, tenant, db, viewer };
 });
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;

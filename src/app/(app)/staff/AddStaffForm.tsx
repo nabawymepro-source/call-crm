@@ -12,17 +12,17 @@ export function AddStaffForm({ t, roles }: Props) {
   const [state, action, pending] = useActionState(addStaff, undefined);
 
   return (
-    <form action={action} className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6">
+    <form action={action} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-6">
       <h2 className="text-lg font-semibold">{t.addTitle}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField label={t.name} name="name" required maxLength={120} />
         <TextField label={t.email} name="email" type="email" dir="ltr" required />
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium text-slate-700">{t.role}</span>
+          <span className="font-medium text-ink">{t.role}</span>
           <select
             name="role"
             defaultValue="STAFF"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-brand-600"
+            className="rounded-lg border border-line-strong bg-surface px-3 py-2 text-base outline-none focus:border-brand"
           >
             <option value="STAFF">{roles.STAFF}</option>
             <option value="MANAGER">{roles.MANAGER}</option>
@@ -40,11 +40,11 @@ export function AddStaffForm({ t, roles }: Props) {
         />
       </div>
       {state?.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-bad-ink">
           {t[state.error]}
         </p>
       )}
-      {state?.ok && <p className="text-sm text-brand-700">{t.added}</p>}
+      {state?.ok && <p className="text-sm text-good-ink">{t.added}</p>}
       <div>
         <SubmitButton pending={pending} label={t.add} pendingLabel={t.adding} />
       </div>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
+import { Languages } from "lucide-react";
 import { setLocale } from "@/server/actions/auth";
 import type { Locale } from "@/i18n/dictionaries";
+import { buttonStyles } from "./ui/styles";
 
 export function LanguageSwitch({ current, label }: { current: Locale; label: string }) {
   const [pending, startTransition] = useTransition();
@@ -13,8 +15,9 @@ export function LanguageSwitch({ current, label }: { current: Locale; label: str
       type="button"
       disabled={pending}
       onClick={() => startTransition(() => setLocale(next))}
-      className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+      className={buttonStyles.ghost}
     >
+      <Languages className="size-4" aria-hidden />
       {label}
     </button>
   );

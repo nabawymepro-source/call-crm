@@ -1,8 +1,92 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --canvas: #f7f6f3;
+  --surface: #ffffff;
+  --surface-muted: #f1f0ec;
+  --line: #e6e4de;
+  --line-strong: #d3d1c7;
+  --ink: #1c1c1a;
+  --ink-soft: #5f5e5a;
+  --ink-faint: #8a8984;
+  --brand: #166534;
+  --brand-hover: #14532d;
+  --brand-ink: #ffffff;
+  --brand-soft: #e7f3ea;
+  --brand-soft-ink: #14532d;
+  --good-soft: #e4f4ec;
+  --good-ink: #0f6e56;
+  --bad-soft: #fbeaea;
+  --bad-ink: #a32d2d;
+  --warn-soft: #faeeda;
+  --warn-ink: #854f0b;
+  --idle-soft: #efeee9;
+  --idle-ink: #5f5e5a;
+  --ring: rgb(22 101 52 / 0.25);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #121211;
+  --surface: #1b1b1a;
+  --surface-muted: #242422;
+  --line: #2c2c2a;
+  --line-strong: #3d3d3a;
+  --ink: #ededea;
+  --ink-soft: #b4b2a9;
+  --ink-faint: #888780;
+  --brand: #3fa66a;
+  --brand-hover: #5dbb83;
+  --brand-ink: #0b1f12;
+  --brand-soft: #16301f;
+  --brand-soft-ink: #9fe1bb;
+  --good-soft: #0f2e24;
+  --good-ink: #7fd9b5;
+  --bad-soft: #3a1717;
+  --bad-ink: #f4a3a3;
+  --warn-soft: #3a2a0c;
+  --warn-ink: #f2c470;
+  --idle-soft: #2a2a28;
+  --idle-ink: #b4b2a9;
+  --ring: rgb(63 166 106 / 0.35);
+  color-scheme: dark;
+}
+
 @theme inline {
   --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
-  --color-brand-50: #ecfdf5;
-  --color-brand-600: #15803d;
-  --color-brand-700: #166534;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-ink: var(--brand-soft-ink);
+  --color-good-soft: var(--good-soft);
+  --color-good-ink: var(--good-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-ink: var(--bad-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-idle-soft: var(--idle-soft);
+  --color-idle-ink: var(--idle-ink);
+  --color-ring: var(--ring);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+input,
+select,
+textarea {
+  color: var(--ink);
 }
