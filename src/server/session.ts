@@ -11,7 +11,7 @@ import type { Viewer } from "./viewer";
 export const SESSION_COOKIE = "session";
 const SESSION_DAYS = 7;
 
-type SessionPayload = { userId: string; tenantId: string };
+type SessionPayload = { userId: string; tenantId: string; version: number };
 
 function secretKey() {
   const secret = process.env.SESSION_SECRET;
@@ -47,7 +47,7 @@ async function readSessionPayload(): Promise<SessionPayload | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify<SessionPayload>(token, secretKey(), { algorithms: ["HS256"] });
-    return { userId: payload.userId, tenantId: payload.tenantId };
+    return { userId: payload.userId, tenantId: payload.tenantId, version: Number(payload.version ?? 0) };
   } catch {
     return null;
   }
@@ -60,9 +60,9 @@ export const getCurrentUser = cache(async () => {
   const db = tenantDb({ tenantId: payload.tenantId, userId: payload.userId });
   const user = await db.user.findUnique({
     where: { id: payload.userId },
-    select: { id: true, name: true, email: true, role: true, active: true, tenantId: true },
+    select: { id: true, name: true, email: true, role: true, active: true, tenantId: true, sessionVersion: true },
   });
-  if (!user?.active) return null;
+  if (!user?.active || user.sessionVersion !== payload.version) return null;
 
   const tenant = await prisma.tenant.findUnique({
     where: { id: user.tenantId },

@@ -28,6 +28,21 @@ export async function addProduct(_state: ProductState, formData: FormData): Prom
   return { ok: true };
 }
 
+export async function updateProduct(productId: string, _state: ProductState, formData: FormData): Promise<ProductState> {
+  const manager = await requireManager();
+  const parsed = productSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "invalid" };
+  try {
+    const result = await manager.db.product.updateMany({ where: { id: productId }, data: parsed.data });
+    if (result.count === 0) return { error: "invalid" };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { error: "nameTaken" };
+    throw error;
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function setProductActive(productId: string, active: boolean) {
   const manager = await requireManager();
   await manager.db.product.updateMany({ where: { id: productId }, data: { active } });

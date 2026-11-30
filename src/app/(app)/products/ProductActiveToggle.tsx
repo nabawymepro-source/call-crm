@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { setProductActive } from "@/server/actions/products";
-import { buttonStyles } from "@/components/ui/styles";
+import { smallButtonStyles } from "@/components/ui/styles";
 
 export function ProductActiveToggle({ productId, active, label }: { productId: string; active: boolean; label: string }) {
   const [pending, startTransition] = useTransition();
@@ -12,7 +12,7 @@ export function ProductActiveToggle({ productId, active, label }: { productId: s
       type="button"
       disabled={pending}
       onClick={() => startTransition(() => setProductActive(productId, !active))}
-      className={buttonStyles.ghost}
+      className={smallButtonStyles.ghost}
     >
       {label}
     </button>

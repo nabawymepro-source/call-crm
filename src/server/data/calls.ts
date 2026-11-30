@@ -128,6 +128,8 @@ export async function updateCall(viewer: Viewer, callId: string, input: CallInpu
       notes: input.notes,
       otherProducts: input.otherProducts,
       followUpOn: input.followUpOn,
+      editedAt: new Date(),
+      editedById: viewer.id,
       ...(followUpChanged ? { followUpDoneAt: null } : {}),
     },
   });

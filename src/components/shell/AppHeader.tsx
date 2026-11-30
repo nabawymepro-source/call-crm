@@ -8,7 +8,7 @@ import { isActive, navItems, type NavLabels } from "./NavLinks";
 import { CommandMenuButton } from "./CommandMenu";
 
 type Props = {
-  labels: NavLabels & { newCall: string; editCall: string };
+  labels: NavLabels & { newCall: string; editCall: string; account: string };
   isManager: boolean;
   commandLabel: string;
 };
@@ -17,6 +17,7 @@ function crumbs(pathname: string, labels: Props["labels"], isManager: boolean) {
   const { main, manage } = navItems(labels, isManager);
   const section = [...main, ...manage].filter((i) => i.href !== "/").find((i) => isActive(pathname, i.href));
   if (pathname === "/calls/new") return { section: null, page: labels.newCall };
+  if (pathname === "/account") return { section: null, page: labels.account };
   if (pathname.startsWith("/calls/")) return { section: null, page: labels.editCall };
   if (section && pathname !== section.href) return { section, page: null };
   return { section: section ?? main[0], page: null };

@@ -53,8 +53,9 @@ model User {
   email        String
   name         String
   passwordHash String
-  role         Role     @default(STAFF)
-  active       Boolean  @default(true)
+  role           Role     @default(STAFF)
+  active         Boolean  @default(true)
+  sessionVersion Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   createdById  String?
@@ -119,6 +120,8 @@ model Call {
   otherProducts   String?
   followUpOn      DateTime?
   followUpDoneAt  DateTime?
+  editedAt        DateTime?
+  editedById      String?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
   createdById     String?

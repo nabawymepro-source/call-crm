@@ -43,14 +43,14 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
 
   const user = await prisma.user.findUnique({
     where: { tenantId_email: { tenantId, email: parsed.data.email } },
-    select: { id: true, tenantId: true, passwordHash: true, active: true, role: true },
+    select: { id: true, tenantId: true, passwordHash: true, active: true, role: true, sessionVersion: true },
   });
   const passwordMatches = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? TIMING_SAFE_DUMMY_HASH);
   const success = Boolean(user?.active && passwordMatches);
   await recordLoginAttempt(email, ip, success);
   if (!user || !success) return { error: "invalid" };
 
-  await createSession({ userId: user.id, tenantId: user.tenantId });
+  await createSession({ userId: user.id, tenantId: user.tenantId, version: user.sessionVersion });
   await checkIn({
     id: user.id,
     role: user.role,

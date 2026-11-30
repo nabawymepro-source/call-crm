@@ -45,7 +45,10 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
         <CompanyMark name={company.name} size="lg" />
         <div className="min-w-0">
           <h1 className="truncate text-lg font-semibold">{company.name}</h1>
-          <p className="text-xs text-ink-faint">{format(t.companies.since, { date: fmt.date(company.createdAt) })}</p>
+          <p className="text-xs text-ink-faint">
+            {format(t.companies.since, { date: fmt.date(company.createdAt) })}
+            {company.addedBy && ` · ${format(t.companies.by, { name: company.addedBy })}`}
+          </p>
         </div>
       </div>
       <dl className="flex flex-col">
@@ -69,10 +72,16 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
           </div>
         ))}
       </dl>
-      <Link href={`/calls/new?companyId=${company.id}`} className={`${buttonStyles.primary} self-start`}>
-        <Plus aria-hidden />
-        {t.companies.logAnother}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/calls/new?companyId=${company.id}`} className={buttonStyles.primary}>
+          <Plus aria-hidden />
+          {t.companies.logAnother}
+        </Link>
+        <Link href={`/companies/${company.id}/edit`} className={buttonStyles.secondary}>
+          <Pencil aria-hidden />
+          {t.companies.editCompany}
+        </Link>
+      </div>
     </section>
   );
 
@@ -109,6 +118,12 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
                   </div>
                 )}
               </div>
+              {call.editedAt && (
+                <p className="text-xs text-ink-light">
+                  {format(t.companies.edited, { date: fmt.dateTime(call.editedAt) })}
+                  {call.editedByName && ` · ${format(t.companies.by, { name: call.editedByName })}`}
+                </p>
+              )}
               {call.followUpOn && (
                 <p
                   className={`flex items-center gap-1.5 text-xs ${call.followUpDoneAt ? "text-ink-light line-through" : "text-warn-ink"}`}

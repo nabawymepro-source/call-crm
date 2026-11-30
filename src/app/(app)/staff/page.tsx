@@ -1,6 +1,7 @@
 import { requireManager } from "@/server/session";
 import { getT } from "@/i18n/server";
-import { tableStyles } from "@/components/ui/styles";
+import Link from "next/link";
+import { smallButtonStyles, tableStyles } from "@/components/ui/styles";
 import { Tag } from "@/components/ui/Tag";
 import { AddStaffForm } from "./AddStaffForm";
 import { StaffActiveToggle } from "./StaffActiveToggle";
@@ -42,15 +43,20 @@ export default async function StaffPage() {
                   <Tag color={person.active ? "green" : "gray"}>{person.active ? t.staff.active : t.staff.inactive}</Tag>
                 </td>
                 <td className={`${tableStyles.cell}`}>
-                  {person.id === manager.id ? (
-                    <span className="text-xs text-ink-faint">{t.staff.you}</span>
-                  ) : (
-                    <StaffActiveToggle
-                      userId={person.id}
-                      active={person.active}
-                      label={person.active ? t.staff.deactivate : t.staff.activate}
-                    />
-                  )}
+                  <span className="flex items-center gap-1.5">
+                    <Link href={`/staff/${person.id}`} className={smallButtonStyles.secondary}>
+                      {t.staff.edit}
+                    </Link>
+                    {person.id === manager.id ? (
+                      <span className="text-xs text-ink-faint">{t.staff.you}</span>
+                    ) : (
+                      <StaffActiveToggle
+                        userId={person.id}
+                        active={person.active}
+                        label={person.active ? t.staff.deactivate : t.staff.activate}
+                      />
+                    )}
+                  </span>
                 </td>
               </tr>
             ))}

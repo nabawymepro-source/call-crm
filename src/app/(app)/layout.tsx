@@ -35,7 +35,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {user.name.trim().charAt(0)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{user.name}</p>
+          <Link href="/account" className="block truncate text-sm font-medium hover:underline" title={t.nav.account}>
+            {user.name}
+          </Link>
           <DayStatus since={since} t={t.attendance} />
         </div>
       </div>
