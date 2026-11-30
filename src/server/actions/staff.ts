@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { Role } from "@/generated/prisma/enums";
 import { requireManager } from "../session";
+import { endSessionsFor } from "../data/attendance";
 
 export type AddStaffState = { ok?: true; error?: "invalid" | "emailTaken" } | undefined;
 
@@ -42,5 +43,6 @@ export async function setStaffActive(userId: string, active: boolean) {
   if (userId === manager.id) return;
 
   await manager.db.user.updateMany({ where: { id: userId }, data: { active } });
+  if (!active) await endSessionsFor(manager.viewer, userId);
   revalidatePath("/staff");
 }

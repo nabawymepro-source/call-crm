@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ChevronLeft, Plus, Search } from "lucide-react";
+import { ChevronLeft, Clock, Plus, Search } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { listFollowUps, myDay } from "@/server/data/calls";
+import { myAttendance } from "@/server/data/attendance";
 import { getFormatters, getT } from "@/i18n/server";
 import { format } from "@/i18n/dictionaries";
 import { StatTile } from "@/components/ui/StatTile";
@@ -11,11 +12,12 @@ import { buttonStyles, fieldStyles, panelStyles } from "@/components/ui/styles";
 
 export default async function TodayPage() {
   const user = await requireUser();
-  const [t, fmt, day, followUps] = await Promise.all([
+  const [t, fmt, day, followUps, attendance] = await Promise.all([
     getT(),
     getFormatters(user.viewer.timeZone),
     myDay(user.viewer),
     listFollowUps({ ...user.viewer, role: "STAFF" }),
+    myAttendance(user.viewer),
   ]);
   const due = [...followUps.overdue, ...followUps.today].slice(0, 5);
 
@@ -25,6 +27,12 @@ export default async function TodayPage() {
         <div>
           <p className="text-sm text-ink-soft">{fmt.longDate(new Date())}</p>
           <h1 className="text-2xl font-semibold tracking-tight">{format(t.today.greeting, { name: user.name })}</h1>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
+            <Clock className="size-4" aria-hidden />
+            {t.attendance.activeToday}:{" "}
+            <span className="font-semibold text-ink tabular-nums">{fmt.duration(attendance?.totalMs ?? 0, t.attendance.duration)}</span>
+            {attendance?.firstIn && <span>· {format(t.attendance.since, { time: fmt.time(attendance.firstIn) })}</span>}
+          </p>
         </div>
         <div className="hidden md:block">
           <Link href="/calls/new" className={buttonStyles.primary}>

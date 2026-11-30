@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, CalendarClock, House, Package, Plus, Search, Users } from "lucide-react";
+import { Activity, Building2, CalendarClock, House, Package, Plus, Search, Users } from "lucide-react";
 
 export type NavLabels = {
   today: string;
   search: string;
   companies: string;
   followUps: string;
+  activity: string;
   staff: string;
   products: string;
   logCall: string;
@@ -30,6 +31,7 @@ function mainItems(labels: NavLabels): Item[] {
 
 function managerItems(labels: NavLabels): Item[] {
   return [
+    { href: "/activity", label: labels.activity, icon: Activity },
     { href: "/staff", label: labels.staff, icon: Users },
     { href: "/products", label: labels.products, icon: Package },
   ];

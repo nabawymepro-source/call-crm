@@ -17,6 +17,12 @@ enum Locale {
   en
 }
 
+enum WorkEndReason {
+  MANUAL
+  SIGN_OUT
+  AUTO
+}
+
 enum CallResult {
   INTERESTED
   NOT_INTERESTED
@@ -38,6 +44,7 @@ model Tenant {
   products     Product[]
   calls        Call[]
   callProducts CallProduct[]
+  workSessions WorkSession[]
 }
 
 model User {
@@ -53,8 +60,9 @@ model User {
   createdById  String?
   updatedById  String?
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  calls  Call[]
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  calls        Call[]
+  workSessions WorkSession[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -143,4 +151,23 @@ model CallProduct {
 
   @@unique([callId, productId])
   @@index([tenantId, productId])
+}
+
+model WorkSession {
+  id          String         @id @default(cuid())
+  tenantId    String
+  userId      String
+  startedAt   DateTime
+  endedAt     DateTime?
+  endReason   WorkEndReason?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, userId, startedAt])
+  @@index([tenantId, startedAt])
 }

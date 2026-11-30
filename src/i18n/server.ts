@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { DEFAULT_LOCALE, getDictionary, intlLocale, isLocale, type Locale } from "./dictionaries";
+import { splitDuration } from "@/lib/attendance";
+import { DEFAULT_LOCALE, format, getDictionary, intlLocale, isLocale, type Locale } from "./dictionaries";
 
 export const LOCALE_COOKIE = "locale";
 export const THEME_COOKIE = "theme";
@@ -43,6 +44,10 @@ export async function getFormatters(timeZone: string) {
     longDate: (d: Date) => longDate.format(d),
     number: (n: number) => number.format(n),
     list: (items: string[]) => list.format(items),
+    duration: (ms: number, template: string) => {
+      const { hours, minutes } = splitDuration(ms);
+      return format(template, { h: number.format(hours), m: number.format(minutes) });
+    },
   };
 }
 
