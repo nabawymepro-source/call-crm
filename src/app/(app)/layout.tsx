@@ -4,6 +4,8 @@ import { Role } from "@/generated/prisma/enums";
 import { requireUser } from "@/server/session";
 import { logout } from "@/server/actions/auth";
 import { currentSession } from "@/server/data/attendance";
+import { dueFollowUpCount } from "@/server/data/calls";
+import { overduePaymentCount } from "@/server/data/deals";
 import { getFormatters, getLocale, getT } from "@/i18n/server";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -25,7 +27,14 @@ function WorkspaceMark({ name }: { name: string }) {
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const [user, t, locale] = await Promise.all([requireUser(), getT(), getLocale()]);
   const isManager = user.role === Role.MANAGER;
-  const [session, fmt] = await Promise.all([currentSession(user.viewer), getFormatters(user.viewer.timeZone)]);
+  const [session, fmt, dueFollowUps, overdue] = await Promise.all([
+    currentSession(user.viewer),
+    getFormatters(user.viewer.timeZone),
+    dueFollowUpCount(user.viewer),
+    overduePaymentCount(user.viewer),
+  ]);
+  const badge = (count: number) => (count === 0 ? "" : count > 99 ? `${fmt.number(99)}+` : fmt.number(count));
+  const badges = { "/follow-ups": badge(dueFollowUps), "/deals": badge(overdue) };
   const since = session ? fmt.time(session.startedAt) : null;
 
   const account = (
@@ -66,7 +75,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <span className="truncate">{user.tenant.name}</span>
         </Link>
         <CommandMenuSidebarItem label={t.nav.commandMenu} />
-        <SidebarNav labels={t.nav} isManager={isManager} manageLabel={t.nav.manage} />
+        <SidebarNav labels={t.nav} isManager={isManager} manageLabel={t.nav.manage} badges={badges} />
         <div className="mt-auto flex flex-col gap-3">
           {account}
           {preferences}
@@ -87,6 +96,15 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </summary>
           <div className="absolute end-0 top-full z-30 mt-1 flex w-60 flex-col gap-2 rounded-lg border border-line bg-surface p-2 shadow-strong">
             {account}
+            <div className="flex flex-col gap-0.5 border-t border-line pt-2 [&>*]:h-7 [&>*]:justify-start [&>*]:px-2">
+              <Link href="/companies" className={buttonStyles.ghost}>
+                {t.nav.companies}
+              </Link>
+              <Link href="/deals" className={buttonStyles.ghost}>
+                {t.nav.deals}
+                {badges["/deals"] && <span className="ms-auto text-xs text-bad-ink tabular-nums">{badges["/deals"]}</span>}
+              </Link>
+            </div>
             {isManager && (
               <div className="flex flex-col gap-0.5 border-t border-line pt-2 [&>*]:h-7 [&>*]:justify-start [&>*]:px-2">
                 <Link href="/dashboard" className={buttonStyles.ghost}>
@@ -100,6 +118,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                 </Link>
                 <Link href="/products" className={buttonStyles.ghost}>
                   {t.nav.products}
+                </Link>
+                <Link href="/import" className={buttonStyles.ghost}>
+                  {t.nav.import}
+                </Link>
+                <Link href="/history" className={buttonStyles.ghost}>
+                  {t.nav.history}
                 </Link>
               </div>
             )}
@@ -115,7 +139,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1 bg-surface px-4 pt-5 pb-24 md:overflow-y-auto md:px-6 md:py-5">{children}</main>
       </div>
 
-      <BottomNav labels={t.nav} />
+      <BottomNav labels={t.nav} badges={badges} />
       <CommandMenu labels={t.command} nav={t.nav} isManager={isManager} />
     </div>
   );

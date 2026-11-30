@@ -13,8 +13,8 @@ const LEGAL_WORDS = new Set([
   "the",
 ]);
 
-export function normalizeCompanyName(name: string): string {
-  return name
+export function normalizeText(text: string): string {
+  return text
     .normalize("NFKC")
     .toLowerCase()
     .replace(ARABIC_DIACRITICS, "")
@@ -24,6 +24,11 @@ export function normalizeCompanyName(name: string): string {
     .replace(/ؤ/g, "و")
     .replace(/ئ/g, "ي")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function normalizeCompanyName(name: string): string {
+  return normalizeText(name)
     .split(" ")
     .filter((word) => word && !LEGAL_WORDS.has(word))
     .join(" ")

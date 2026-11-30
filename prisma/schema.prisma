@@ -23,6 +23,27 @@ enum WorkEndReason {
   AUTO
 }
 
+enum AuditAction {
+  CALL_DELETED
+  COMPANY_DELETED
+  COMPANY_MERGED
+  DEAL_DELETED
+}
+
+enum DealStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ContainerStatus {
+  PREPARING_DOCS
+  DOCS_READY
+  SHIPPED
+  ARRIVED
+  DELIVERED
+}
+
 enum CallResult {
   INTERESTED
   NOT_INTERESTED
@@ -44,7 +65,12 @@ model Tenant {
   products     Product[]
   calls        Call[]
   callProducts CallProduct[]
-  workSessions WorkSession[]
+  workSessions      WorkSession[]
+  auditEvents       AuditEvent[]
+  pushSubscriptions PushSubscription[]
+  deals             Deal[]
+  payments          Payment[]
+  containers        Container[]
 }
 
 model User {
@@ -62,8 +88,11 @@ model User {
   updatedById  String?
 
   tenant       Tenant        @relation(fields: [tenantId], references: [id])
-  calls        Call[]
-  workSessions WorkSession[]
+  calls             Call[]
+  workSessions      WorkSession[]
+  assignedCompanies Company[]          @relation("AssignedCompanies")
+  pushSubscriptions PushSubscription[]
+  deals             Deal[]
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -84,10 +113,18 @@ model Company {
   createdById    String?
   updatedById    String?
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
-  calls  Call[]
+  assignedToId   String?
+  assignedAt     DateTime?
+  lastCalledAt   DateTime?
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id])
+  calls      Call[]
+  deals      Deal[]
+  assignedTo User?  @relation("AssignedCompanies", fields: [assignedToId], references: [id])
 
   @@index([tenantId, normalizedName])
+  @@index([tenantId, assignedToId])
+  @@index([tenantId, lastCalledAt])
   @@index([tenantId, phoneDigits])
 }
 
@@ -131,6 +168,7 @@ model Call {
   company  Company       @relation(fields: [companyId], references: [id])
   user     User          @relation(fields: [userId], references: [id])
   products CallProduct[]
+  deals    Deal[]
 
   @@index([tenantId, calledAt])
   @@index([tenantId, userId, calledAt])
@@ -184,4 +222,106 @@ model LoginAttempt {
 
   @@index([email, createdAt])
   @@index([ip, createdAt])
+}
+
+model AuditEvent {
+  id          String      @id @default(cuid())
+  tenantId    String
+  action      AuditAction
+  subject     String
+  details     Json
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+
+  @@index([tenantId, createdAt])
+}
+
+model PushSubscription {
+  id          String   @id @default(cuid())
+  tenantId    String
+  userId      String
+  endpoint    String   @unique
+  p256dh      String
+  auth        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+}
+
+model Deal {
+  id          String     @id @default(cuid())
+  tenantId    String
+  companyId   String
+  ownerId     String
+  callId      String?
+  title       String
+  totalAmount Decimal    @db.Decimal(14, 2)
+  currency    String     @default("USD")
+  status      DealStatus @default(ACTIVE)
+  notes       String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id])
+  company    Company     @relation(fields: [companyId], references: [id])
+  owner      User        @relation(fields: [ownerId], references: [id])
+  call       Call?       @relation(fields: [callId], references: [id], onDelete: SetNull)
+  payments   Payment[]
+  containers Container[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, ownerId])
+  @@index([tenantId, companyId])
+}
+
+model Payment {
+  id          String    @id @default(cuid())
+  tenantId    String
+  dealId      String
+  amount      Decimal   @db.Decimal(14, 2)
+  dueOn       DateTime
+  paidAt      DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, dueOn])
+  @@index([dealId])
+}
+
+model Container {
+  id          String          @id @default(cuid())
+  tenantId    String
+  dealId      String
+  number      Int
+  status      ContainerStatus @default(PREPARING_DOCS)
+  reference   String?
+  notes       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  createdById String?
+  updatedById String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@unique([dealId, number])
+  @@index([tenantId])
 }

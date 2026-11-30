@@ -99,3 +99,13 @@ Restore into a **new Neon branch** first and check the data before touching the 
 
 - **Neon free:** 0.5 GB of storage (enough for hundreds of thousands of calls) and the database sleeps when idle, so the first page after a quiet period can take a second or two.
 - **Vercel Hobby** is meant for non-commercial use. For ongoing business use after the pilot, move the project to Vercel Pro.
+
+## Adding another company (workspace)
+
+Each company gets its own workspace with its own data. Its people sign in on the same page with their email and password, and the system opens their company's workspace.
+
+```bash
+npm run workspace:create -- live
+```
+
+It asks for the company name, a short id, the time zone and the first manager's name, email and password (hidden). Use `local` instead of `live` to try it on your machine.

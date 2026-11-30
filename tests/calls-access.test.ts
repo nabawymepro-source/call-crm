@@ -73,6 +73,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   const where = { tenantId: { in: tenantIds } };
+  await prisma.auditEvent.deleteMany({ where });
   await prisma.callProduct.deleteMany({ where });
   await prisma.call.deleteMany({ where });
   await prisma.company.deleteMany({ where });
@@ -97,15 +98,15 @@ describe("staff privacy", () => {
   });
 
   it("counts only the staff member's own calls in the company list", async () => {
-    const aliceList = await listCompanies(a.alice);
-    const managerList = await listCompanies(a.manager);
+    const aliceList = (await listCompanies(a.alice)).companies;
+    const managerList = (await listCompanies(a.manager)).companies;
     expect(aliceList.find((c) => c.id === aliceCall.companyId)?.callCount).toBe(1);
     expect(managerList.find((c) => c.id === aliceCall.companyId)?.callCount).toBe(2);
   });
 
   it("hides companies a staff member never called", async () => {
     const solo = await createCall(a.bob, input({ company: { kind: "new", name: `Delta Farms ${run}` } }));
-    expect((await listCompanies(a.alice)).some((c) => c.id === solo.companyId)).toBe(false);
+    expect((await listCompanies(a.alice)).companies.some((c) => c.id === solo.companyId)).toBe(false);
     expect(await getCompanyWithHistory(a.alice, solo.companyId)).toBeNull();
   });
 
@@ -131,7 +132,7 @@ describe("staff privacy", () => {
 
 describe("tenant isolation for calls", () => {
   it("never shows another tenant's companies, calls or suggestions", async () => {
-    const managerList = await listCompanies(a.manager);
+    const managerList = (await listCompanies(a.manager)).companies;
     expect(managerList.some((c) => c.id === otherTenantCall.companyId)).toBe(false);
     expect(await getCompanyWithHistory(a.manager, otherTenantCall.companyId)).toBeNull();
     expect(await getCallForEdit(a.manager, otherTenantCall.id)).toBeNull();

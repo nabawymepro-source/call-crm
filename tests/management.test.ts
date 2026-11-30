@@ -58,6 +58,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   const where = { tenantId: { in: tenantIds } };
+  await prisma.auditEvent.deleteMany({ where });
   await prisma.callProduct.deleteMany({ where });
   await prisma.call.deleteMany({ where });
   await prisma.company.deleteMany({ where });

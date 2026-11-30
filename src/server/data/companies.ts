@@ -1,6 +1,9 @@
 import { normalizeCompanyName } from "@/lib/company-name";
 import { phoneDigits, phoneSearchKey } from "@/lib/phone";
+import { AuditAction, type CallResult } from "@/generated/prisma/enums";
 import { isManager, visibleCallsWhere, type Viewer } from "../viewer";
+import { recordAudit } from "./audit";
+import { refreshLastCalled } from "./calls";
 
 const SUGGESTION_LIMIT = 6;
 
@@ -53,14 +56,16 @@ function companySearchWhere(q: string | undefined) {
   };
 }
 
-export async function listCompanies(viewer: Viewer, q?: string) {
+export const COMPANY_PAGE_SIZE = 100;
+
+export async function listCompanies(viewer: Viewer, q?: string, page = 1) {
   const callsWhere = visibleCallsWhere(viewer);
-  const companies = await viewer.db.company.findMany({
-    where: {
-      ...companySearchWhere(q),
-      ...(isManager(viewer) ? {} : { calls: { some: callsWhere } }),
-    },
-    select: {
+  const manager = isManager(viewer);
+  const where = {
+    ...companySearchWhere(q),
+    ...(manager ? {} : { calls: { some: callsWhere } }),
+  };
+  const select = {
       id: true,
       name: true,
       contactPerson: true,
@@ -73,13 +78,29 @@ export async function listCompanies(viewer: Viewer, q?: string) {
         take: 1,
         select: { calledAt: true, result: true, notes: true },
       },
-    },
-    take: 200,
-  });
+  } as const;
+  const shape = <T extends { calls: { calledAt: Date; result: CallResult; notes: string }[]; _count: { calls: number } }>(
+    rows: T[],
+  ) => rows.map(({ calls, _count, ...company }) => ({ ...company, callCount: _count.calls, lastCall: calls[0] ?? null }));
+  const skip = (Math.max(1, page) - 1) * COMPANY_PAGE_SIZE;
 
-  return companies
-    .map(({ calls, _count, ...company }) => ({ ...company, callCount: _count.calls, lastCall: calls[0] ?? null }))
-    .sort((a, b) => (b.lastCall?.calledAt.getTime() ?? 0) - (a.lastCall?.calledAt.getTime() ?? 0));
+  if (manager) {
+    const [rows, total] = await Promise.all([
+      viewer.db.company.findMany({
+        where,
+        select,
+        orderBy: [{ lastCalledAt: { sort: "desc", nulls: "last" } }, { name: "asc" }],
+        skip,
+        take: COMPANY_PAGE_SIZE,
+      }),
+      viewer.db.company.count({ where }),
+    ]);
+    return { companies: shape(rows), total };
+  }
+
+  const all = shape(await viewer.db.company.findMany({ where, select }));
+  all.sort((a, b) => (b.lastCall?.calledAt.getTime() ?? 0) - (a.lastCall?.calledAt.getTime() ?? 0));
+  return { companies: all.slice(skip, skip + COMPANY_PAGE_SIZE), total: all.length };
 }
 
 async function userNames(viewer: Viewer, ids: (string | null)[]) {
@@ -184,7 +205,8 @@ export async function mergeCompanies(viewer: Viewer, sourceId: string, targetId:
   const [source, target] = await Promise.all([findVisibleCompany(viewer, sourceId), findVisibleCompany(viewer, targetId)]);
   if (!source || !target) throw new CompanyActionError("notFound");
 
-  await viewer.db.call.updateMany({ where: { companyId: sourceId }, data: { companyId: targetId } });
+  const moved = await viewer.db.call.updateMany({ where: { companyId: sourceId }, data: { companyId: targetId } });
+  await viewer.db.deal.updateMany({ where: { companyId: sourceId }, data: { companyId: targetId } });
   const fill = (field: "contactPerson" | "phone" | "email" | "country") =>
     target[field] ? {} : source[field] ? { [field]: source[field] } : {};
   const filled = { ...fill("contactPerson"), ...fill("phone"), ...fill("email"), ...fill("country") };
@@ -195,6 +217,8 @@ export async function mergeCompanies(viewer: Viewer, sourceId: string, targetId:
     });
   }
   await viewer.db.company.delete({ where: { id: sourceId } });
+  await refreshLastCalled(viewer, [targetId]);
+  await recordAudit(viewer, AuditAction.COMPANY_MERGED, source.name, { into: target.name, movedCalls: moved.count });
   return { targetId };
 }
 
@@ -205,6 +229,12 @@ export async function deleteCompany(viewer: Viewer, companyId: string) {
   const calls = await viewer.db.call.findMany({ where: { companyId }, select: { id: true } });
   const callIds = calls.map((c) => c.id);
   await viewer.db.callProduct.deleteMany({ where: { callId: { in: callIds } } });
+  const deals = await viewer.db.deal.deleteMany({ where: { companyId } });
   await viewer.db.call.deleteMany({ where: { companyId } });
   await viewer.db.company.delete({ where: { id: companyId } });
+  await recordAudit(viewer, AuditAction.COMPANY_DELETED, company.name, {
+    deletedCalls: callIds.length,
+    deletedDeals: deals.count,
+    phone: company.phone,
+  });
 }

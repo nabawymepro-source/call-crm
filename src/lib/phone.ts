@@ -15,3 +15,19 @@ export function phoneSearchKey(query: string): string | null {
   if (!digits || digits.length < MIN_PHONE_QUERY_DIGITS) return null;
   return digits.replace(/^0+/, "").slice(-MATCH_TAIL_LENGTH);
 }
+
+const DEFAULT_COUNTRY_CODE = "20";
+const MIN_WHATSAPP_DIGITS = 8;
+
+export function whatsappNumber(phone: string | null | undefined, countryCode = DEFAULT_COUNTRY_CODE): string | null {
+  const digits = phoneDigits(phone);
+  if (!digits) return null;
+  const international = digits.startsWith("00")
+    ? digits.slice(2)
+    : digits.startsWith("0")
+      ? `${countryCode}${digits.slice(1)}`
+      : digits.length <= 10
+        ? `${countryCode}${digits}`
+        : digits;
+  return international.length >= MIN_WHATSAPP_DIGITS ? international : null;
+}

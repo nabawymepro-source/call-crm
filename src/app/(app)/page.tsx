@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ChevronLeft, Clock, Search } from "lucide-react";
+import { ChevronLeft, Clock, ListChecks, Search } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { listFollowUps, myDay } from "@/server/data/calls";
+import { myCallListCount } from "@/server/data/call-list";
 import { myAttendance } from "@/server/data/attendance";
 import { getFormatters, getT } from "@/i18n/server";
 import { format } from "@/i18n/dictionaries";
@@ -19,6 +20,7 @@ export default async function TodayPage() {
     listFollowUps({ ...user.viewer, role: "STAFF" }),
     myAttendance(user.viewer),
   ]);
+  const callListCount = await myCallListCount(user.viewer);
   const due = [...followUps.overdue, ...followUps.today].slice(0, 5);
 
   return (
@@ -47,6 +49,20 @@ export default async function TodayPage() {
         <StatTile label={t.today.interested} value={fmt.number(day.stats.interested)} tone="good" />
         <StatTile label={t.today.followUpsDue} value={fmt.number(day.stats.followUpsDue)} tone="warn" />
       </div>
+      {callListCount > 0 && (
+        <Link
+          href="/call-list"
+          className="flex items-center justify-between gap-3 rounded-lg border border-brand-line bg-brand-soft px-3 py-2.5 text-sm text-brand-soft-ink hover:bg-selected"
+        >
+          <span className="flex items-center gap-2 font-medium">
+            <ListChecks className="size-4" aria-hidden />
+            {t.nav.callList}
+          </span>
+          <span className="tabular-nums">
+            {t.today.callListCount}: <span className="font-semibold">{fmt.number(callListCount)}</span>
+          </span>
+        </Link>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section className={`${panelStyles} min-w-0 lg:col-span-3`}>

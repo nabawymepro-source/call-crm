@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ResultBadge } from "@/components/ui/ResultBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { panelStyles } from "@/components/ui/styles";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { FollowUpDoneButton } from "./FollowUpDoneButton";
 
 export default async function FollowUpsPage() {
@@ -50,6 +51,7 @@ export default async function FollowUpsPage() {
                       {item.company.phone}
                     </a>
                   )}
+                  <WhatsAppLink phone={item.company.phone} label={t.nav.whatsapp} compact />
                   <FollowUpDoneButton callId={item.id} label={t.followUps.markDone} />
                 </li>
               ))}

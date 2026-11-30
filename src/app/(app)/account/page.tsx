@@ -2,6 +2,7 @@ import { requireUser } from "@/server/session";
 import { getT } from "@/i18n/server";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ChangePasswordForm } from "./ChangePasswordForm";
+import { ReminderToggle } from "./ReminderToggle";
 
 export default async function AccountPage() {
   const [user, t] = await Promise.all([requireUser(), getT()]);
@@ -16,6 +17,7 @@ export default async function AccountPage() {
         </span>
         <span className="text-ink-faint">{t.roles[user.role]}</span>
       </div>
+      <ReminderToggle t={t.reminders} />
       <ChangePasswordForm t={t.account} />
     </div>
   );

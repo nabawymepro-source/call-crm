@@ -20,7 +20,11 @@ const SYSTEM_THEME_SCRIPT = `document.documentElement.dataset.theme=matchMedia("
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t.appName };
+  return {
+    title: t.appName,
+    applicationName: t.appName,
+    appleWebApp: { capable: true, title: t.appName, statusBarStyle: "default" },
+  };
 }
 
 export const viewport: Viewport = {

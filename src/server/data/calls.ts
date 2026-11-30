@@ -1,4 +1,5 @@
-import { CallResult } from "@/generated/prisma/enums";
+import { AuditAction, CallResult } from "@/generated/prisma/enums";
+import { recordAudit } from "./audit";
 import { normalizeCompanyName } from "@/lib/company-name";
 import { dayRangeInZone } from "@/lib/time";
 import { phoneDigits } from "@/lib/phone";
@@ -83,6 +84,13 @@ async function resolveCompanyId(viewer: Viewer, company: CompanyInput, contact: 
   return created.id;
 }
 
+export async function refreshLastCalled(viewer: Viewer, companyIds: string[]) {
+  for (const companyId of new Set(companyIds)) {
+    const latest = await viewer.db.call.aggregate({ where: { companyId }, _max: { calledAt: true } });
+    await viewer.db.company.updateMany({ where: { id: companyId }, data: { lastCalledAt: latest._max.calledAt } });
+  }
+}
+
 export async function createCall(viewer: Viewer, input: CallInput) {
   const productIds = await validProductIds(viewer, input.productIds);
   const companyId = await resolveCompanyId(viewer, input.company, input.contact);
@@ -105,13 +113,14 @@ export async function createCall(viewer: Viewer, input: CallInput) {
       data: productIds.map((productId) => ({ callId: call.id, productId })) as never,
     });
   }
+  await refreshLastCalled(viewer, [call.companyId]);
   return call;
 }
 
 export async function updateCall(viewer: Viewer, callId: string, input: CallInput) {
   const existing = await viewer.db.call.findFirst({
     where: { id: callId, ...visibleCallsWhere(viewer) },
-    select: { id: true, followUpOn: true },
+    select: { id: true, followUpOn: true, companyId: true },
   });
   if (!existing) throw new AccessDeniedError("Call not found");
 
@@ -141,16 +150,35 @@ export async function updateCall(viewer: Viewer, callId: string, input: CallInpu
   if (toAdd.length > 0) {
     await viewer.db.callProduct.createMany({ data: toAdd.map((productId) => ({ callId, productId })) as never });
   }
+  await refreshLastCalled(viewer, [existing.companyId, companyId]);
   return { id: callId, companyId };
 }
 
 export async function deleteCall(viewer: Viewer, callId: string) {
   if (!isManager(viewer)) throw new AccessDeniedError("Only managers can delete calls");
-  const call = await viewer.db.call.findFirst({ where: { id: callId }, select: { id: true, companyId: true } });
+  const call = await viewer.db.call.findFirst({
+    where: { id: callId },
+    select: {
+      id: true,
+      companyId: true,
+      calledAt: true,
+      result: true,
+      notes: true,
+      company: { select: { name: true } },
+      user: { select: { name: true } },
+    },
+  });
   if (!call) throw new AccessDeniedError("Call not found");
   await viewer.db.callProduct.deleteMany({ where: { callId } });
   await viewer.db.call.delete({ where: { id: callId } });
-  return call;
+  await recordAudit(viewer, AuditAction.CALL_DELETED, call.company.name, {
+    calledAt: call.calledAt.toISOString(),
+    result: call.result,
+    caller: call.user.name,
+    notes: call.notes.slice(0, 500),
+  });
+  await refreshLastCalled(viewer, [call.companyId]);
+  return { id: call.id, companyId: call.companyId };
 }
 
 export async function setFollowUpDone(viewer: Viewer, callId: string, done: boolean) {
@@ -214,4 +242,11 @@ export async function myDay(viewer: Viewer, now = new Date()) {
       followUpsDue,
     },
   };
+}
+
+export async function dueFollowUpCount(viewer: Viewer, now = new Date()) {
+  const { end } = dayRangeInZone(now, viewer.timeZone);
+  return viewer.db.call.count({
+    where: { ...visibleCallsWhere(viewer), followUpDoneAt: null, followUpOn: { lt: end } },
+  });
 }

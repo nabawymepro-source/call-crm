@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { CalendarClock, Globe, Mail, Pencil, Phone, Plus, User } from "lucide-react";
+import { CalendarClock, Globe, Handshake, Mail, Pencil, Phone, Plus, User } from "lucide-react";
+import { CallResult, type DealStatus } from "@/generated/prisma/enums";
+import { DealStatusTag } from "@/components/ui/DealTags";
 import type { getCompanyWithHistory } from "@/server/data/companies";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { format } from "@/i18n/dictionaries";
 import type { Formatters } from "@/i18n/server";
 import { ResultBadge } from "@/components/ui/ResultBadge";
 import { ProductTag } from "@/components/ui/ProductTag";
+import { WhatsAppLink } from "@/components/ui/WhatsAppLink";
 import { buttonStyles, sectionLabelStyles, smallButtonStyles } from "@/components/ui/styles";
 
 type Data = NonNullable<Awaited<ReturnType<typeof getCompanyWithHistory>>>;
@@ -16,6 +19,7 @@ type Props = {
   fmt: Formatters;
   canEdit: (callUserId: string) => boolean;
   layout: "page" | "panel";
+  deals?: { id: string; title: string; status: DealStatus; totalAmount: number; currency: string }[];
 };
 
 export function CompanyMark({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
@@ -30,11 +34,11 @@ export function CompanyMark({ name, size = "md" }: { name: string; size?: "md" |
   );
 }
 
-export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
+export function CompanyRecord({ data, t, fmt, canEdit, layout, deals = [] }: Props) {
   const { company, calls } = data;
   const fields = [
     { icon: User, label: t.call.contactPerson, value: company.contactPerson },
-    { icon: Phone, label: t.call.phone, value: company.phone, href: company.phone ? `tel:${company.phone}` : null, ltr: true },
+    { icon: Phone, label: t.call.phone, value: company.phone, href: company.phone ? `tel:${company.phone}` : null, ltr: true, whatsapp: true },
     { icon: Mail, label: t.call.email, value: company.email, href: company.email ? `mailto:${company.email}` : null, ltr: true },
     { icon: Globe, label: t.call.country, value: company.country },
   ];
@@ -52,7 +56,7 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
         </div>
       </div>
       <dl className="flex flex-col">
-        {fields.map(({ icon: Icon, label, value, href, ltr }) => (
+        {fields.map(({ icon: Icon, label, value, href, ltr, whatsapp }) => (
           <div key={label} className="flex h-8 items-center gap-2 text-sm">
             <dt className="flex w-32 shrink-0 items-center gap-2 text-ink-faint">
               <Icon className="size-4 stroke-[1.6]" aria-hidden />
@@ -69,6 +73,7 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
                 <span className="text-ink">{value}</span>
               )}
             </dd>
+            {whatsapp && value && <WhatsAppLink phone={value} label={t.nav.whatsapp} compact />}
           </div>
         ))}
       </dl>
@@ -77,11 +82,32 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
           <Plus aria-hidden />
           {t.companies.logAnother}
         </Link>
+        <Link href={`/deals/new?companyId=${company.id}`} className={buttonStyles.secondary}>
+          <Handshake aria-hidden />
+          {t.deals.new}
+        </Link>
         <Link href={`/companies/${company.id}/edit`} className={buttonStyles.secondary}>
           <Pencil aria-hidden />
           {t.companies.editCompany}
         </Link>
       </div>
+      {deals.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <h2 className={sectionLabelStyles}>{t.deals.companyDeals}</h2>
+          <ul className="flex flex-col">
+            {deals.map((deal) => (
+              <li key={deal.id}>
+                <Link href={`/deals/${deal.id}`} className="flex h-8 items-center gap-2 rounded-md px-1 text-sm hover:bg-surface-hover">
+                  <Handshake className="size-4 shrink-0 stroke-[1.6] text-ink-faint" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{deal.title}</span>
+                  <span className="text-ink-faint tabular-nums">{fmt.money(deal.totalAmount, deal.currency)}</span>
+                  <DealStatusTag status={deal.status} label={t.deals.status[deal.status]} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 
@@ -102,9 +128,17 @@ export function CompanyRecord({ data, t, fmt, canEdit, layout }: Props) {
                 {call.callerName && <span className="font-medium text-ink">{call.callerName}</span>}
                 <span className="text-ink-faint">{fmt.dateTime(call.calledAt)}</span>
                 {canEdit(call.userId) && (
-                  <Link href={`/calls/${call.id}/edit`} className={`${smallButtonStyles.ghost} ms-auto`} aria-label={t.companies.edit}>
-                    <Pencil aria-hidden />
-                  </Link>
+                  <span className="ms-auto flex items-center gap-1">
+                    {call.result === CallResult.INTERESTED && (
+                      <Link href={`/deals/new?companyId=${company.id}&callId=${call.id}`} className={smallButtonStyles.ghost}>
+                        <Handshake aria-hidden />
+                        {t.deals.fromCallButton}
+                      </Link>
+                    )}
+                    <Link href={`/calls/${call.id}/edit`} className={smallButtonStyles.ghost} aria-label={t.companies.edit}>
+                      <Pencil aria-hidden />
+                    </Link>
+                  </span>
                 )}
               </header>
               <div className="rounded-lg border border-line px-3 py-2">

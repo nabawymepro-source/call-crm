@@ -38,7 +38,15 @@ export async function getFormatters(timeZone: string) {
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const signedPercent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" });
   const list = new Intl.ListFormat(locale, { style: "short", type: "conjunction" });
+  const moneyFormats = new Map<string, Intl.NumberFormat>();
+  const moneyFormat = (currency: string) => {
+    if (!moneyFormats.has(currency)) {
+      moneyFormats.set(currency, new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }));
+    }
+    return moneyFormats.get(currency)!;
+  };
   return {
+    money: (amount: number, currency: string) => moneyFormat(currency).format(amount),
     date: (d: Date) => date.format(d),
     dayMonth: (d: Date) => dayMonth.format(d),
     time: (d: Date) => time.format(d),
