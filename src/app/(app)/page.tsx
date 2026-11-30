@@ -34,7 +34,7 @@ export default async function TodayPage() {
         </div>
       </div>
 
-      <form action="/companies" className="relative">
+      <form action="/search" className="relative">
         <Search className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-faint" aria-hidden />
         <input name="q" type="search" placeholder={t.today.searchPlaceholder} className={`${fieldStyles} ps-11 py-3`} />
       </form>

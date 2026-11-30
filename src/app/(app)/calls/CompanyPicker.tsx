@@ -20,14 +20,15 @@ type Suggestions = { matches: CompanyOption[]; exact: { id: string; name: string
 type Props = {
   t: Dictionary["call"];
   initial: CompanyOption | null;
+  initialText?: string;
   onSelect: (company: CompanyOption | null) => void;
 };
 
 const EMPTY: Suggestions = { matches: [], exact: null };
 
-export function CompanyPicker({ t, initial, onSelect }: Props) {
+export function CompanyPicker({ t, initial, initialText = "", onSelect }: Props) {
   const [selected, setSelected] = useState<CompanyOption | null>(initial);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [suggestions, setSuggestions] = useState<Suggestions>(EMPTY);
   const [open, setOpen] = useState(false);
   const requestId = useRef(0);

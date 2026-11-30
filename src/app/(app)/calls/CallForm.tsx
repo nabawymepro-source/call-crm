@@ -28,6 +28,7 @@ type Props = {
   results: Dictionary["results"];
   products: Product[];
   initial: CallFormInitial;
+  initialCompanyText?: string;
   returnTo: string;
   cancelHref: string;
 };
@@ -45,7 +46,7 @@ function nextDay(dateTime: string) {
   return date.toISOString().slice(0, 10);
 }
 
-export function CallForm({ callId, t, results, products, initial, returnTo, cancelHref }: Props) {
+export function CallForm({ callId, t, results, products, initial, initialCompanyText, returnTo, cancelHref }: Props) {
   const [state, formAction] = useActionState<SaveCallState, FormData>(saveCall.bind(null, callId), undefined);
   const [pending, startTransition] = useTransition();
   const [contact, setContact] = useState({
@@ -95,7 +96,7 @@ export function CallForm({ callId, t, results, products, initial, returnTo, canc
       <input type="hidden" name="returnTo" value={returnTo} />
 
       <section className={`${panelStyles} flex flex-col gap-4 p-4 sm:p-5`}>
-        <CompanyPicker t={t} initial={initial.company} onSelect={onCompanySelect} />
+        <CompanyPicker t={t} initial={initial.company} initialText={initialCompanyText} onSelect={onCompanySelect} />
         <details className="group" open={Boolean(initial.company?.phone || initial.company?.contactPerson)}>
           <summary className="cursor-pointer text-sm font-medium text-brand marker:content-none">
             <span className="inline-flex items-center gap-1">

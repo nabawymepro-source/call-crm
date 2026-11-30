@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, CalendarClock, House, Package, Plus, Users } from "lucide-react";
+import { Building2, CalendarClock, House, Package, Plus, Search, Users } from "lucide-react";
 
 export type NavLabels = {
   today: string;
+  search: string;
   companies: string;
   followUps: string;
   staff: string;
@@ -36,7 +37,13 @@ function managerItems(labels: NavLabels): Item[] {
 
 export function SidebarNav({ labels, isManager }: { labels: NavLabels; isManager: boolean }) {
   const pathname = usePathname();
-  const items = [...mainItems(labels), ...(isManager ? managerItems(labels) : [])];
+  const [today, ...rest] = mainItems(labels);
+  const items = [
+    today,
+    { href: "/search", label: labels.search, icon: Search },
+    ...rest,
+    ...(isManager ? managerItems(labels) : []),
+  ];
 
   return (
     <nav className="flex flex-col gap-0.5">

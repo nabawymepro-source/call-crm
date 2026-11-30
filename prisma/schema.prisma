@@ -67,6 +67,7 @@ model Company {
   normalizedName String
   contactPerson  String?
   phone          String?
+  phoneDigits    String?
   email          String?
   country        String?
   createdAt      DateTime @default(now())
@@ -78,7 +79,7 @@ model Company {
   calls  Call[]
 
   @@index([tenantId, normalizedName])
-  @@index([tenantId, phone])
+  @@index([tenantId, phoneDigits])
 }
 
 model Product {

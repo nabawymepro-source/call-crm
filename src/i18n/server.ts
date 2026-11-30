@@ -34,6 +34,7 @@ export async function getFormatters(timeZone: string) {
   });
   const longDate = new Intl.DateTimeFormat(locale, { timeZone, weekday: "long", day: "numeric", month: "long" });
   const number = new Intl.NumberFormat(locale);
+  const list = new Intl.ListFormat(locale, { style: "short", type: "conjunction" });
   return {
     date: (d: Date) => date.format(d),
     dayMonth: (d: Date) => dayMonth.format(d),
@@ -41,6 +42,7 @@ export async function getFormatters(timeZone: string) {
     dateTime: (d: Date) => dateTime.format(d),
     longDate: (d: Date) => longDate.format(d),
     number: (n: number) => number.format(n),
+    list: (items: string[]) => list.format(items),
   };
 }
 

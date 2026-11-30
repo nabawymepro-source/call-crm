@@ -7,7 +7,7 @@ import { CallForm } from "../CallForm";
 
 export default async function NewCallPage({ searchParams }: PageProps<"/calls/new">) {
   const user = await requireUser();
-  const { companyId } = await searchParams;
+  const { companyId, name } = await searchParams;
   const [t, products] = await Promise.all([getT(), listProducts(user.viewer)]);
 
   const company =
@@ -26,6 +26,7 @@ export default async function NewCallPage({ searchParams }: PageProps<"/calls/ne
         t={t.call}
         results={t.results}
         products={products}
+        initialCompanyText={typeof name === "string" ? name.slice(0, 200) : ""}
         returnTo={company ? `/companies/${company.id}` : "/"}
         cancelHref={company ? `/companies/${company.id}` : "/"}
         initial={{

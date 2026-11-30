@@ -1,6 +1,7 @@
 import { CallResult } from "@/generated/prisma/enums";
 import { normalizeCompanyName } from "@/lib/company-name";
 import { dayRangeInZone } from "@/lib/time";
+import { phoneDigits } from "@/lib/phone";
 import { isManager, visibleCallsWhere, type Viewer } from "../viewer";
 
 export type CompanyInput =
@@ -63,7 +64,7 @@ async function resolveCompanyId(viewer: Viewer, company: CompanyInput, contact: 
   if (company.kind === "existing") {
     const found = await viewer.db.company.findUnique({ where: { id: company.companyId }, select: { id: true } });
     if (!found) throw new InvalidReferenceError("Unknown company");
-    const updates = cleanContact(contact);
+    const updates = { ...cleanContact(contact), ...(contact.phone ? { phoneDigits: phoneDigits(contact.phone) } : {}) };
     if (Object.keys(updates).length > 0) {
       await viewer.db.company.update({ where: { id: found.id }, data: updates });
     }
@@ -75,6 +76,7 @@ async function resolveCompanyId(viewer: Viewer, company: CompanyInput, contact: 
       name: company.name.trim(),
       normalizedName: normalizeCompanyName(company.name),
       ...contact,
+      phoneDigits: phoneDigits(contact.phone),
     } as never,
     select: { id: true },
   });

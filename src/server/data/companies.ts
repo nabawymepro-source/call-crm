@@ -1,4 +1,5 @@
 import { normalizeCompanyName } from "@/lib/company-name";
+import { phoneSearchKey } from "@/lib/phone";
 import { isManager, visibleCallsWhere, type Viewer } from "../viewer";
 
 const SUGGESTION_LIMIT = 6;
@@ -42,10 +43,11 @@ function companySearchWhere(q: string | undefined) {
   const text = q?.trim();
   if (!text) return {};
   const normalized = normalizeCompanyName(text);
+  const phoneKey = phoneSearchKey(text);
   return {
     OR: [
       ...(normalized ? [{ normalizedName: { contains: normalized } }] : []),
-      { phone: { contains: text } },
+      ...(phoneKey ? [{ phoneDigits: { contains: phoneKey } }] : []),
       { contactPerson: { contains: text, mode: "insensitive" as const } },
     ],
   };
