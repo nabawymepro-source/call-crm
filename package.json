@@ -14,7 +14,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "vercel-build": "prisma migrate deploy && next build",
-    "workspace:create": "zsh scripts/create-workspace.zsh"
+    "workspace:create": "zsh scripts/create-workspace.zsh",
+    "demo:seed": "zsh scripts/seed-demo.zsh"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
